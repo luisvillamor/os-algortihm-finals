@@ -2,110 +2,91 @@
   SRTF - Shortest Remaining Time First (Preemptive)
   Owner: (write the owner's name here)
 
-  How it works:
-  1. Go through time one unit at a time.
-  2. At every time unit, look at the processes that have arrived
-     and are not finished.
-  3. Run the one with the shortest remaining time for 1 unit.
-  4. A running process is only stopped (preempted) if another process
-     has a remaining time that is STRICTLY smaller.
+  1. Go through time 1 unit at a time.
+  2. Each unit, run the arrived process with the shortest remaining time.
+  3. If a new process has a strictly shorter time, it takes over
+     (the running process is preempted).
+  4. If no process is ready, the CPU is idle.
 */
 
-function runSRTF(processes) {
-  // Make our own copy and keep track of the time each process has left.
-  let list = [];
-  for (let i = 0; i < processes.length; i++) {
-    list.push({
-      id: processes[i].id,
-      name: processes[i].name,
-      at: processes[i].at,
-      bt: processes[i].bt,
-      remaining: processes[i].bt,
-      started: false,
-      start: 0,
-      ct: 0
-    });
+// Runs SRTF. at = arrival times, bt = burst times.
+// The answers go into the result lists in shared.js.
+function runSRTF(at, bt) {
+  let n = at.length;
+  resetCpuData(n);
+
+  // Time left for each process.
+  let remaining = [];
+  for (let i = 0; i < n; i++) {
+    remaining.push(bt[i]);
   }
 
+  let order = sortByArrival(at);
   let time = 0;
   let finished = 0;
-  let gantt = [];
-  let steps = [];
-  let running = null;
+  let running = -1; // the process that ran in the last time unit (-1 = none)
 
-  steps.push("Rule: at every time unit, run the arrived process with the shortest remaining time. " +
-    "If two are tied, the earlier arrival goes first, then the lower process number. " +
-    "A running process is only preempted by a process with a strictly shorter remaining time.");
-
-  while (finished < list.length) {
-    // Find the best process among the ones that have arrived.
-    let chosen = null;
-    let readyNames = [];
-
-    for (let i = 0; i < list.length; i++) {
-      let p = list[i];
-      if (p.remaining > 0 && p.at <= time) {
-        readyNames.push(p.name + " (" + p.remaining + " left)");
-        if (chosen === null || comesFirst(p, p.remaining, chosen, chosen.remaining)) {
-          chosen = p;
+  while (finished < n) {
+    // Find the arrived process with the shortest remaining time.
+    // On a tie the earlier arrival wins, so the running process keeps going.
+    let best = -1;
+    for (let k = 0; k < n; k++) {
+      let i = order[k];
+      if (remaining[i] > 0 && at[i] <= time) {
+        if (best === -1 || remaining[i] < remaining[best]) {
+          best = i;
         }
       }
     }
 
-    // Nobody is ready: the CPU is idle for this time unit.
-    if (chosen === null) {
-      if (gantt.length === 0 || gantt[gantt.length - 1].name !== "Idle") {
-        steps.push("Time " + time + ": no process is ready, so the CPU is idle.");
+    if (best === -1) {
+      // No process is ready, so the CPU is idle for 1 time unit.
+      if (lastGanttName() !== "Idle") {
+        cpuSteps.push("Time " + time + ": no process is ready, so the CPU is idle.");
       }
-      addToGantt(gantt, "Idle", time);
-      time++;
-      running = null;
-      continue;
-    }
+      runOneUnit("Idle", time);
+      running = -1;
+    } else {
+      let name = "P" + (best + 1);
 
-    // Keep the running process unless the new one is STRICTLY shorter.
-    if (running !== null && running.remaining > 0 && chosen.remaining >= running.remaining) {
-      chosen = running;
-    }
-
-    // Explain only when the CPU switches to a different process.
-    if (chosen !== running) {
-      let message = "Time " + time + ": ready = " + readyNames.join(", ") + ". " +
-        chosen.name + " has the shortest remaining time, so it runs.";
-      if (running !== null && running.remaining > 0) {
-        message = message + " " + running.name + " is preempted (stopped) because " + chosen.name + " is shorter.";
+      // Write a step only when the CPU switches to a different process.
+      if (lastGanttName() !== name) {
+        let text = "Time " + time + ": " + name + " has the shortest remaining time (" +
+          remaining[best] + "), so it runs.";
+        if (running !== -1 && remaining[running] > 0) {
+          text = text + " P" + (running + 1) + " is preempted (stopped).";
+        }
+        cpuSteps.push(text);
       }
-      steps.push(message);
+
+      // Remember the first time this process got the CPU.
+      if (startTime[best] === -1) {
+        startTime[best] = time;
+      }
+
+      // Run it for 1 time unit.
+      runOneUnit(name, time);
+      remaining[best] = remaining[best] - 1;
+      running = best;
+
+      // Check if it just finished.
+      if (remaining[best] === 0) {
+        completionTime[best] = time + 1;
+        finished = finished + 1;
+        cpuSteps.push("Time " + (time + 1) + ": " + name + " finishes.");
+      }
     }
 
-    // Remember the first time this process got the CPU (for response time).
-    if (!chosen.started) {
-      chosen.started = true;
-      chosen.start = time;
-    }
-
-    // Run it for 1 time unit.
-    addToGantt(gantt, chosen.name, time);
-    chosen.remaining--;
-    time++;
-    running = chosen;
-
-    if (chosen.remaining === 0) {
-      chosen.ct = time;
-      finished++;
-      steps.push("Time " + time + ": " + chosen.name + " finishes.");
-    }
+    time = time + 1;
   }
-
-  return { list: list, gantt: gantt, steps: steps };
 }
 
-// Adds 1 time unit to the Gantt chart. If the same process (or Idle)
-// was already running, its block just gets longer.
-function addToGantt(gantt, name, time) {
-  if (gantt.length > 0 && gantt[gantt.length - 1].name === name) {
-    gantt[gantt.length - 1].end = time + 1;
+// Adds 1 time unit to the Gantt chart.
+// If the same name is already at the end, that block just gets longer.
+function runOneUnit(name, time) {
+  if (lastGanttName() === name) {
+    ganttEnds[ganttEnds.length - 1] = time + 1;
   } else {
-    gantt.push({ name: name, start: time, end: time + 1 });
+    addGanttBlock(name, time, time + 1);
   }
 }

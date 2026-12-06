@@ -2,77 +2,64 @@
   SJF - Shortest Job First (Non-Preemptive)
   Owner: (write the owner's name here)
 
-  How it works:
-  1. Look at all the processes that have already arrived.
-  2. Pick the one with the shortest burst time.
-  3. Let it run until it is finished (it is never interrupted).
-  4. If nothing has arrived yet, the CPU is idle until the next arrival.
+  1. Look at the processes that have arrived.
+  2. Run the one with the shortest burst time until it finishes.
+  3. If no process has arrived yet, the CPU is idle.
 */
 
-function runSJF(processes) {
-  // Make our own copy so we can mark processes as done.
-  let list = [];
-  for (let i = 0; i < processes.length; i++) {
-    list.push({
-      id: processes[i].id,
-      name: processes[i].name,
-      at: processes[i].at,
-      bt: processes[i].bt,
-      start: 0,
-      ct: 0,
-      done: false
-    });
+// Runs SJF. at = arrival times, bt = burst times.
+// The answers go into the result lists in shared.js.
+function runSJF(at, bt) {
+  let n = at.length;
+  resetCpuData(n);
+
+  let done = [];
+  for (let i = 0; i < n; i++) {
+    done.push(false);
   }
 
+  let order = sortByArrival(at);
   let time = 0;
   let finished = 0;
-  let gantt = [];
-  let steps = [];
 
-  steps.push("Rule: pick the arrived process with the shortest burst time. " +
-    "If two are tied, the earlier arrival goes first, then the lower process number.");
-
-  while (finished < list.length) {
-    // Find the best process among the ones that have arrived.
-    let chosen = null;
-    let readyNames = [];
-
-    for (let i = 0; i < list.length; i++) {
-      let p = list[i];
-      if (!p.done && p.at <= time) {
-        readyNames.push(p.name + " (BT " + p.bt + ")");
-        if (chosen === null || comesFirst(p, p.bt, chosen, chosen.bt)) {
-          chosen = p;
+  while (finished < n) {
+    // Find the arrived process with the shortest burst time.
+    let best = -1;
+    for (let k = 0; k < n; k++) {
+      let i = order[k];
+      if (done[i] === false && at[i] <= time) {
+        if (best === -1 || bt[i] < bt[best]) {
+          best = i;
         }
       }
     }
 
-    if (chosen === null) {
-      // Nobody has arrived: the CPU waits for the next arrival.
-      let nextArrival = -1;
-      for (let i = 0; i < list.length; i++) {
-        let p = list[i];
-        if (!p.done && (nextArrival === -1 || p.at < nextArrival)) {
-          nextArrival = p.at;
+    if (best === -1) {
+      // Nothing has arrived yet, so the CPU is idle until the next arrival.
+      let next = 0;
+      for (let k = 0; k < n; k++) {
+        let i = order[k];
+        if (done[i] === false) {
+          next = at[i];
+          break;
         }
       }
 
-      gantt.push({ name: "Idle", start: time, end: nextArrival });
-      steps.push("Time " + time + ": no process has arrived yet, so the CPU is idle until time " + nextArrival + ".");
-      time = nextArrival;
+      cpuSteps.push("Time " + time + ": no process has arrived, so the CPU is idle until " + next + ".");
+      addGanttBlock("Idle", time, next);
+      time = next;
     } else {
-      steps.push("Time " + time + ": ready = " + readyNames.join(", ") + ". " +
-        chosen.name + " has the shortest burst time, so it runs from " + time + " to " + (time + chosen.bt) + ".");
+      // Run the chosen process until it is done.
+      let name = "P" + (best + 1);
+      cpuSteps.push("Time " + time + ": " + name + " has the shortest burst time (" + bt[best] +
+        "), so it runs until " + (time + bt[best]) + ".");
+      addGanttBlock(name, time, time + bt[best]);
 
-      chosen.start = time;
-      time = time + chosen.bt;
-      chosen.ct = time;
-      chosen.done = true;
-      finished++;
-
-      gantt.push({ name: chosen.name, start: chosen.start, end: time });
+      startTime[best] = time;
+      time = time + bt[best];
+      completionTime[best] = time;
+      done[best] = true;
+      finished = finished + 1;
     }
   }
-
-  return { list: list, gantt: gantt, steps: steps };
 }
