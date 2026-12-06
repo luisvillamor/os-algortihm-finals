@@ -1,0 +1,199 @@
+/* Colors used on the whole page */
+:root {
+  --background: #f2f4f7;
+  --card: #ffffff;
+  --text: #1f2937;
+  --border: #cbd2db;
+  --blue: #2f6fd6;
+  --blue-dark: #2459b0;
+  --light-blue: #e6eefb;
+  --gray: #eceff3;
+  --red: #b42318;
+  --light-red: #fdecea;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  margin: 0;
+  padding: 30px 10px;
+}
+
+/* Every page is a white box in the middle of the screen */
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 25px 30px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 15px 0 20px;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 30px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--light-blue);
+}
+
+/* ===== Buttons ===== */
+button {
+  font-size: 14px;
+  padding: 8px 14px;
+  margin: 3px;
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--gray);
+}
+
+button.primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  font-size: 16px;
+  padding: 10px 40px;
+}
+
+button.primary:hover {
+  background: var(--blue-dark);
+}
+
+/* Main menu: 2 big buttons per row */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 600px;
+  margin: 0 auto 20px;
+}
+
+.grid button {
+  padding: 30px 10px;
+  font-size: 18px;
+  background: var(--light-blue);
+  border-color: var(--blue);
+}
+
+.grid button:hover {
+  background: var(--blue);
+  color: white;
+}
+
+/* ===== Tables ===== */
+table {
+  border-collapse: collapse;
+  margin: 10px auto;
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: center;
+}
+
+th {
+  background: var(--light-blue);
+}
+
+/* ===== Inputs ===== */
+input, select {
+  font-size: 14px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+input {
+  width: 80px;
+  text-align: center;
+}
+
+/* ===== Error messages (hidden when empty) ===== */
+.error {
+  max-width: 500px;
+  margin: 10px auto;
+  padding: 10px;
+  color: var(--red);
+  background: var(--light-red);
+  border: 1px solid var(--red);
+  border-radius: 6px;
+}
+
+.error:empty {
+  display: none;
+}
+
+/* The step-by-step list stays left-aligned but sits in the middle */
+ol {
+  display: inline-block;
+  text-align: left;
+  max-width: 750px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ===== Gantt chart: every time unit is 30px wide ===== */
+.gantt-box {
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.gantt,
+.gantt-times {
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.gantt {
+  border-left: 1px solid var(--text);
+}
+
+.gantt-times {
+  padding-left: 1px;
+}
+
+.block {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  background: var(--light-blue);
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--text);
+  border-right: 1px solid var(--text);
+  font-size: 13px;
+}
+
+.idle {
+  background: var(--gray);
+  font-style: italic;
+}
+
+.time {
+  flex-shrink: 0;
+  text-align: left;
+  font-size: 12px;
+}
+
+/* ===== Head path graph ===== */
+canvas {
+  display: block;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}

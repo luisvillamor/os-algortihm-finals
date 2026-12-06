@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CPU and Disk Scheduling Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== MAIN PAGE ===== -->
+  <div id="menuPage" class="page">
+    <h1>CPU and Disk Scheduling Calculator</h1>
+
+    <p><b>CPU Scheduling</b></p>
+    <div class="grid">
+      <button onclick="openAlgorithm('SJF')">SJF<br>Shortest Job First</button>
+      <button onclick="openAlgorithm('SRTF')">SRTF<br>Shortest Remaining Time First</button>
+    </div>
+
+    <p><b>Disk Scheduling</b></p>
+    <div class="grid">
+      <button onclick="openAlgorithm('SCAN')">SCAN</button>
+      <button onclick="openAlgorithm('CLOOK')">C-LOOK</button>
+    </div>
+
+    <button onclick="showPage('aboutPage')">About</button>
+  </div>
+
+  <!-- ===== ABOUT PAGE ===== -->
+  <div id="aboutPage" class="page" style="display: none;">
+    <button onclick="showPage('menuPage')">Back to Menu</button>
+    <h1>About</h1>
+    <p>ICS26012 - Operating Systems<br>CPU and Disk Scheduling Calculator</p>
+    <p>Section: ____ &nbsp; Group Number: ____</p>
+    <table>
+      <tr><th>Member</th><th>Algorithm</th><th>Role</th></tr>
+      <tr><td>(name)</td><td>SJF</td><td>(role)</td></tr>
+      <tr><td>(name)</td><td>SRTF</td><td>(role)</td></tr>
+      <tr><td>(name)</td><td>SCAN</td><td>(role)</td></tr>
+      <tr><td>(name)</td><td>C-LOOK</td><td>(role)</td></tr>
+    </table>
+  </div>
+
+  <!-- ===== CPU PAGE (used by SJF and SRTF) ===== -->
+  <div id="cpuPage" class="page" style="display: none;">
+    <button onclick="showPage('menuPage')">Back to Menu</button>
+    <h1 id="cpuTitle"></h1>
+
+    <table id="cpuTable"></table>
+
+    <p>
+      <button onclick="addProcess()">Add Process</button>
+      <button onclick="loadCpuSample()">Load Sample Data</button>
+      <button onclick="resetCpu()">Reset</button>
+    </p>
+    <p><button class="primary" onclick="calculateCpu()">Calculate</button></p>
+
+    <p id="cpuError" class="error"></p>
+    <div id="cpuResult"></div>
+  </div>
+
+  <!-- ===== DISK PAGE (used by SCAN and C-LOOK) ===== -->
+  <div id="diskPage" class="page" style="display: none;">
+    <button onclick="showPage('menuPage')">Back to Menu</button>
+    <h1 id="diskTitle"></h1>
+
+    <p>Disk size (number of cylinders): <input id="diskSize"> (cylinders 0 to size - 1)</p>
+    <p>Starting head position: <input id="headStart"></p>
+    <p>Starting direction:
+      <select id="direction">
+        <option value="up">Toward higher cylinders</option>
+        <option value="down">Toward 0</option>
+      </select>
+    </p>
+
+    <table id="diskTable"></table>
+
+    <p>
+      <button onclick="addRequest()">Add Request</button>
+      <button onclick="loadDiskSample()">Load Sample Data</button>
+      <button onclick="resetDisk()">Reset</button>
+    </p>
+    <p><button class="primary" onclick="calculateDisk()">Calculate</button></p>
+
+    <p id="diskError" class="error"></p>
+    <div id="diskResult"></div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="sjf.js"></script>
+  <script src="srtf.js"></script>
+  <script src="scan.js"></script>
+  <script src="clook.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
