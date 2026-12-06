@@ -39,12 +39,21 @@ function runSRTF(at, bt) {
       }
     }
 
+    // The processes that have arrived and are not finished (in arrival order).
+    let queue = [];
+    for (let k = 0; k < n; k++) {
+      let i = order[k];
+      if (remaining[i] > 0 && at[i] <= time) {
+        queue.push("P" + (i + 1));
+      }
+    }
+
     if (best === -1) {
       // No process is ready, so the CPU is idle for 1 time unit.
       if (lastGanttName() !== "Idle") {
         cpuSteps.push("Time " + time + ": no process is ready, so the CPU is idle.");
       }
-      runOneUnit("Idle", time);
+      runOneUnit("Idle", time, at, queue);
       running = -1;
     } else {
       let name = "P" + (best + 1);
@@ -65,7 +74,7 @@ function runSRTF(at, bt) {
       }
 
       // Run it for 1 time unit.
-      runOneUnit(name, time);
+      runOneUnit(name, time, at, queue);
       remaining[best] = remaining[best] - 1;
       running = best;
 
@@ -82,11 +91,20 @@ function runSRTF(at, bt) {
 }
 
 // Adds 1 time unit to the Gantt chart.
-// If the same name is already at the end, that block just gets longer.
-function runOneUnit(name, time) {
-  if (lastGanttName() === name) {
+// If the same name is already at the end, that block just gets longer,
+// unless a process arrives at this time. Then a new block starts, so the
+// chart is cut at every arrival and the ready queue is shown there.
+function runOneUnit(name, time, at, queue) {
+  let arrival = false;
+  for (let i = 0; i < at.length; i++) {
+    if (at[i] === time) {
+      arrival = true;
+    }
+  }
+
+  if (lastGanttName() === name && arrival === false) {
     ganttEnds[ganttEnds.length - 1] = time + 1;
   } else {
-    addGanttBlock(name, time, time + 1);
+    addGanttBlock(name, time, time + 1, queue);
   }
 }
