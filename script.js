@@ -1,19 +1,16 @@
 /*
-  script.js
-  Everything the user sees: switching pages, the input tables,
-  checking the inputs and showing the results.
-  The algorithms themselves are in sjf.js, srtf.js, scan.js and clook.js.
+  UI code: pages, input tables, input checks and showing results.
+  The algorithms are in their own files.
 */
 
-let currentAlgorithm = "";   // "SJF", "SRTF", "SCAN" or "CLOOK"
-let atInputs = [];           // what was typed in each Arrival Time box
-let btInputs = [];           // what was typed in each Burst Time box
-let requestInputs = [];      // what was typed in each Cylinder box
+let currentAlgorithm = "";
+let atInputs = [];           // what is typed in the arrival boxes
+let btInputs = [];           // burst boxes
+let requestInputs = [];      // cylinder boxes
 
 
-// ========== PAGES ==========
+// pages
 
-// Shows one page and hides the others.
 function showPage(pageId) {
   document.getElementById("menuPage").style.display = "none";
   document.getElementById("aboutPage").style.display = "none";
@@ -23,7 +20,6 @@ function showPage(pageId) {
   document.getElementById(pageId).style.display = "block";
 }
 
-// Opens the page of the algorithm that was clicked.
 function openAlgorithm(name) {
   currentAlgorithm = name;
 
@@ -47,10 +43,9 @@ function openAlgorithm(name) {
 }
 
 
-// ========== CHECKING INPUT ==========
+// input checks
 
-// Checks that the text is a whole number from min to max.
-// If it is not, a message is added to the errors list.
+// must be a whole number between min and max, otherwise add an error
 function checkNumber(errors, text, label, min, max) {
   text = text.trim();
   let number = Number(text);
@@ -68,12 +63,10 @@ function checkNumber(errors, text, label, min, max) {
   }
 }
 
-// Shows the list of error messages.
 function showErrors(elementId, errors) {
   document.getElementById(elementId).innerHTML = "Please fix the following:<br>" + errors.join("<br>");
 }
 
-// Turns a list of steps into a numbered list.
 function buildSteps(steps) {
   let html = "<ol>";
   for (let i = 0; i < steps.length; i++) {
@@ -84,9 +77,8 @@ function buildSteps(steps) {
 }
 
 
-// ========== CPU PAGE ==========
+// CPU page
 
-// Draws the process table.
 function drawCpuTable() {
   let html = "<tr><th>Process</th><th>Arrival Time (AT)</th><th>Burst Time (BT)</th><th></th></tr>";
 
@@ -100,34 +92,31 @@ function drawCpuTable() {
   }
   document.getElementById("cpuTable").innerHTML = html;
 
-  // Put the typed values back into the boxes.
+  // put back what was typed
   for (let i = 0; i < atInputs.length; i++) {
     document.getElementById("at" + i).value = atInputs[i];
     document.getElementById("bt" + i).value = btInputs[i];
   }
 }
 
-// Adds an empty row.
 function addProcess() {
   atInputs.push("");
   btInputs.push("");
   drawCpuTable();
 }
 
-// Removes one row.
 function removeProcess(index) {
   atInputs.splice(index, 1);
   btInputs.splice(index, 1);
   drawCpuTable();
 }
 
-// Clears the error message and the results.
 function clearCpuResults() {
   document.getElementById("cpuError").innerHTML = "";
   document.getElementById("cpuResult").innerHTML = "";
 }
 
-// Goes back to one empty row.
+// one empty row
 function resetCpu() {
   atInputs = [""];
   btInputs = [""];
@@ -135,8 +124,7 @@ function resetCpu() {
   clearCpuResults();
 }
 
-// Fills in a 10-process sample problem (the same one for SJF and SRTF,
-// so the two can be compared on the same data).
+// 10 processes, same data for SJF and SRTF so they can be compared
 function loadCpuSample() {
   atInputs = ["0", "1", "2", "3", "4", "5", "6", "8", "9", "10"];
   btInputs = ["6", "3", "8", "2", "4", "1", "5", "2", "7", "3"];
@@ -144,11 +132,10 @@ function loadCpuSample() {
   clearCpuResults();
 }
 
-// Checks the inputs, runs SJF or SRTF and shows the results.
 function calculateCpu() {
   clearCpuResults();
 
-  // 1. Check the inputs.
+  // check inputs
   let errors = [];
   if (atInputs.length === 0) {
     errors.push("Add at least one process.");
@@ -162,7 +149,7 @@ function calculateCpu() {
     return;
   }
 
-  // 2. Turn the text into numbers.
+  // to numbers
   let at = [];
   let bt = [];
   for (let i = 0; i < atInputs.length; i++) {
@@ -170,7 +157,7 @@ function calculateCpu() {
     bt.push(Number(btInputs[i]));
   }
 
-  // 3. Run the algorithm, then work out TAT, WT and RT.
+  // run it
   if (currentAlgorithm === "SJF") {
     runSJF(at, bt);
   } else {
@@ -178,24 +165,23 @@ function calculateCpu() {
   }
   computeTimes(at, bt);
 
-  // 4. Show the results.
+  // show it
   document.getElementById("cpuResult").innerHTML = buildCpuResult(at, bt);
 }
 
-// Builds the CPU results: steps, Gantt chart, table, averages and utilization.
 function buildCpuResult(at, bt) {
   let n = at.length;
   let html = "";
 
-  // Step by step.
+  // steps
   html = html + "<h2>Step-by-Step</h2>";
   html = html + buildSteps(cpuSteps);
 
-  // Gantt chart.
+  // Gantt chart
   html = html + "<h2>Gantt Chart</h2>";
   html = html + buildGantt();
 
-  // Results table (the formulas are in the column headers).
+  // table, formulas are in the headers
   html = html + "<h2>Results Table</h2>";
   html = html + "<table><tr>";
   html = html + "<th>Process</th><th>AT</th><th>BT</th><th>First CPU Time</th><th>Completion (CT)</th>";
@@ -218,13 +204,13 @@ function buildCpuResult(at, bt) {
   }
   html = html + "</table>";
 
-  // Averages.
+  // averages
   html = html + "<h2>Averages</h2>";
   html = html + averageLine("Average Turnaround Time", turnaroundTime);
   html = html + averageLine("Average Waiting Time", waitingTime);
   html = html + averageLine("Average Response Time", responseTime);
 
-  // Total time = from 0 until the last process finishes.
+  // total time = 0 until the last finish
   let endTime = 0;
   for (let i = 0; i < n; i++) {
     if (completionTime[i] > endTime) {
@@ -232,7 +218,7 @@ function buildCpuResult(at, bt) {
     }
   }
 
-  // Busy time = the sum of all burst times.
+  // busy time = all bursts added
   let busyTime = 0;
   for (let i = 0; i < n; i++) {
     busyTime = busyTime + bt[i];
@@ -252,7 +238,7 @@ function buildCpuResult(at, bt) {
   return html;
 }
 
-// Writes one average line. Example: "Average = (7 + 10) / 2 = 17 / 2 = 8.5"
+// e.g. Average = (7 + 10) / 2 = 17 / 2 = 8.5
 function averageLine(label, values) {
   let total = 0;
   for (let i = 0; i < values.length; i++) {
@@ -265,8 +251,7 @@ function averageLine(label, values) {
     " = <b>" + round2(average) + "</b></p>";
 }
 
-// Draws the Gantt chart. Each block is as wide as its time (30px per time unit).
-// The start time is written under each block, and the end time at the end.
+// 30px per time unit, start time under each block
 function buildGantt() {
   let unitWidth = 30;
   let blocks = "";
@@ -293,9 +278,8 @@ function buildGantt() {
 }
 
 
-// ========== DISK PAGE ==========
+// disk page
 
-// Draws the request table.
 function drawDiskTable() {
   let html = "<tr><th>Request</th><th>Cylinder</th><th></th></tr>";
 
@@ -308,31 +292,28 @@ function drawDiskTable() {
   }
   document.getElementById("diskTable").innerHTML = html;
 
-  // Put the typed values back into the boxes.
+  // put back what was typed
   for (let i = 0; i < requestInputs.length; i++) {
     document.getElementById("req" + i).value = requestInputs[i];
   }
 }
 
-// Adds an empty row.
 function addRequest() {
   requestInputs.push("");
   drawDiskTable();
 }
 
-// Removes one row.
 function removeRequest(index) {
   requestInputs.splice(index, 1);
   drawDiskTable();
 }
 
-// Clears the error message and the results.
 function clearDiskResults() {
   document.getElementById("diskError").innerHTML = "";
   document.getElementById("diskResult").innerHTML = "";
 }
 
-// Goes back to one empty row and the default settings.
+// one empty row, default settings
 function resetDisk() {
   requestInputs = [""];
   document.getElementById("diskSize").value = "200";
@@ -342,8 +323,7 @@ function resetDisk() {
   clearDiskResults();
 }
 
-// Fills in a 20-request sample problem (the same one for SCAN and C-LOOK,
-// so the two can be compared on the same data).
+// 20 requests, same data for SCAN and C-LOOK
 function loadDiskSample() {
   requestInputs = ["95", "180", "34", "119", "11", "123", "62", "64", "176", "41",
                    "150", "7", "88", "135", "22", "160", "58", "104", "190", "73"];
@@ -354,7 +334,6 @@ function loadDiskSample() {
   clearDiskResults();
 }
 
-// Checks the inputs, runs SCAN or C-LOOK and shows the results.
 function calculateDisk() {
   clearDiskResults();
 
@@ -362,7 +341,7 @@ function calculateDisk() {
   let headText = document.getElementById("headStart").value;
   let direction = document.getElementById("direction").value;
 
-  // 1. Check the disk size first, because the other checks need it.
+  // disk size first, the other limits depend on it
   let errors = [];
   checkNumber(errors, sizeText, "Disk size", 2, 10000);
   if (errors.length > 0) {
@@ -371,7 +350,7 @@ function calculateDisk() {
   }
   let diskSize = Number(sizeText);
 
-  // 2. Check the head and the requests (they must be from 0 to size - 1).
+  // head and requests must be 0 to size - 1
   checkNumber(errors, headText, "Starting head position", 0, diskSize - 1);
   if (requestInputs.length === 0) {
     errors.push("Add at least one request.");
@@ -384,14 +363,14 @@ function calculateDisk() {
     return;
   }
 
-  // 3. Turn the text into numbers.
+  // to numbers
   let head = Number(headText);
   let requests = [];
   for (let i = 0; i < requestInputs.length; i++) {
     requests.push(Number(requestInputs[i]));
   }
 
-  // 4. Run the algorithm, then work out the head movement.
+  // run it
   if (currentAlgorithm === "SCAN") {
     runSCAN(requests, head, diskSize, direction);
   } else {
@@ -399,24 +378,23 @@ function calculateDisk() {
   }
   computeMovement();
 
-  // 5. Show the results and draw the graph.
+  // show it and draw the graph
   document.getElementById("diskResult").innerHTML = buildDiskResult(requests.length);
   drawHeadPath(diskSize);
 }
 
-// Builds the disk results: steps, seek sequence, movement table, total and average.
 function buildDiskResult(requestCount) {
   let html = "";
 
-  // Step by step.
+  // steps
   html = html + "<h2>Step-by-Step</h2>";
   html = html + buildSteps(diskSteps);
 
-  // Seek sequence.
+  // seek sequence
   html = html + "<h2>Order of Service (Seek Sequence)</h2>";
   html = html + "<p>" + pathCylinders.join(" &rarr; ") + "</p>";
 
-  // Movement table. Step i goes from stop i to stop i + 1.
+  // movement table (move i goes from stop i to i + 1)
   html = html + "<h2>Head Movement per Step</h2>";
   html = html + "<table><tr><th>Step</th><th>From</th><th>To</th><th>Movement<br>|To - From|</th><th>Note</th></tr>";
 
@@ -433,7 +411,7 @@ function buildDiskResult(requestCount) {
   }
   html = html + "</table>";
 
-  // Total and average.
+  // total and average
   let average = totalMovement / requestCount;
 
   html = html + "<h2>Total and Average</h2>";
@@ -441,18 +419,18 @@ function buildDiskResult(requestCount) {
   html = html + "<p>Average Seek Distance = total / number of requests = " + totalMovement + " / " + requestCount;
   html = html + " = <b>" + round2(average) + "</b> cylinders</p>";
 
-  // Graph (drawn after this HTML is on the page).
+  // canvas is drawn after the HTML is on the page
   html = html + "<h2>Head Path Graph</h2>";
   html = html + "<canvas id='diskGraph'></canvas>";
 
   return html;
 }
 
-// Draws the head's path. Left to right = cylinder number. Top to bottom = step order.
+// x = cylinder, y = step order
 function drawHeadPath(diskSize) {
   let canvas = document.getElementById("diskGraph");
   let left = 30;
-  let width = 630;       // drawing width (the canvas is 700 wide)
+  let width = 630;       // 700px canvas minus margins
   let top = 40;
   let rowHeight = 30;
 
@@ -461,7 +439,7 @@ function drawHeadPath(diskSize) {
   let ctx = canvas.getContext("2d");
   ctx.font = "12px Arial";
 
-  // Scale at the top: 0 on the left, the last cylinder on the right.
+  // scale on top
   ctx.fillStyle = "black";
   ctx.fillText("0", left - 3, 14);
   ctx.fillText(String(diskSize - 1), left + width - 10, 14);
@@ -470,7 +448,7 @@ function drawHeadPath(diskSize) {
   ctx.lineTo(left + width, 20);
   ctx.stroke();
 
-  // One dot per stop, with a blue line from the previous stop.
+  // a dot per stop, joined by lines
   ctx.strokeStyle = "#2f6fd6";
   ctx.lineWidth = 2;
 
@@ -478,7 +456,6 @@ function drawHeadPath(diskSize) {
     let x = left + (pathCylinders[i] / (diskSize - 1)) * width;
     let y = top + i * rowHeight;
 
-    // Line from the previous stop.
     if (i > 0) {
       let prevX = left + (pathCylinders[i - 1] / (diskSize - 1)) * width;
       let prevY = top + (i - 1) * rowHeight;
@@ -488,13 +465,12 @@ function drawHeadPath(diskSize) {
       ctx.stroke();
     }
 
-    // Dot.
     ctx.fillStyle = "#2f6fd6";
     ctx.beginPath();
     ctx.arc(x, y, 4, 0, 2 * Math.PI);
     ctx.fill();
 
-    // Cylinder number next to the dot.
+    // cylinder label
     ctx.fillStyle = "black";
     ctx.fillText(String(pathCylinders[i]), x + 7, y + 4);
   }

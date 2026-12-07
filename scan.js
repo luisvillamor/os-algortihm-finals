@@ -1,14 +1,12 @@
 /*
-  SCAN Disk Scheduling
+  SCAN
   Owner: Carlito Luis Villamor
 
-  1. The head moves in one direction and serves every request on the way.
-  2. It goes all the way to the end of the disk (0 or N-1).
-  3. Then it turns around and serves the rest.
-  If nothing is left on the other side, it does not need to turn around.
+  Serve everything in one direction, go to the end of the disk (0 or N-1),
+  then turn back for the rest. No need to turn if nothing is left behind.
 */
 
-// Runs SCAN. The answers go into the disk result lists in shared.js.
+// results go to the disk lists in shared.js
 function runSCAN(requests, head, diskSize, direction) {
   resetDiskData(head);
 
@@ -21,21 +19,21 @@ function runSCAN(requests, head, diskSize, direction) {
   if (direction === "up") {
     diskSteps.push("The head starts at " + head + " and moves up, serving every request on the way.");
 
-    // 1. Move up: serve the requests at or above the head, smallest first.
+    // going up, smallest first
     for (let i = 0; i < sorted.length; i++) {
       if (sorted[i] >= head) {
         addStop(sorted[i], "");
       }
     }
 
-    // 2. If there are requests below the head, go to the end and come back down.
+    // anything below? go to the end first
     if (lowest < head) {
-      // Go to the end of the disk (skip it if the head is already there).
+      // skip if we are already at the end
       if (pathCylinders[pathCylinders.length - 1] !== diskSize - 1) {
         addStop(diskSize - 1, "End of disk");
       }
 
-      // Come back down: serve the requests below the head, biggest first.
+      // then back down, biggest first
       for (let i = sorted.length - 1; i >= 0; i--) {
         if (sorted[i] < head) {
           addStop(sorted[i], "");
@@ -49,21 +47,21 @@ function runSCAN(requests, head, diskSize, direction) {
   } else {
     diskSteps.push("The head starts at " + head + " and moves down, serving every request on the way.");
 
-    // 1. Move down: serve the requests at or below the head, biggest first.
+    // going down, biggest first
     for (let i = sorted.length - 1; i >= 0; i--) {
       if (sorted[i] <= head) {
         addStop(sorted[i], "");
       }
     }
 
-    // 2. If there are requests above the head, go to 0 and come back up.
+    // anything above? go to 0 first
     if (highest > head) {
-      // Go to the end of the disk (skip it if the head is already there).
+      // skip if we are already at 0
       if (pathCylinders[pathCylinders.length - 1] !== 0) {
         addStop(0, "End of disk");
       }
 
-      // Come back up: serve the requests above the head, smallest first.
+      // then back up, smallest first
       for (let i = 0; i < sorted.length; i++) {
         if (sorted[i] > head) {
           addStop(sorted[i], "");

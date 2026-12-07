@@ -1,37 +1,33 @@
 /*
-  shared.js
-  Result lists and small helper functions used by all four algorithms.
-
-  Every list uses the same position for the same process:
-  position 0 is P1, position 1 is P2, and so on.
+  Result lists and helpers used by all four algorithms.
+  Index 0 is P1, index 1 is P2, and so on.
 */
 
-// ===== CPU results (filled in by runSJF or runSRTF) =====
-let startTime = [];       // first time each process got the CPU
-let completionTime = [];  // time each process finished
-let turnaroundTime = [];  // TAT = CT - AT
-let waitingTime = [];     // WT  = TAT - BT
-let responseTime = [];    // RT  = first CPU time - AT
-let ganttNames = [];      // name in each Gantt block ("P1", "Idle", ...)
-let ganttStarts = [];     // start time of each Gantt block
-let ganttEnds = [];       // end time of each Gantt block
-let cpuSteps = [];        // the step-by-step explanation
+// CPU results
+let startTime = [];       // first time on the CPU
+let completionTime = [];  // finish time
+let turnaroundTime = [];  // CT - AT
+let waitingTime = [];     // TAT - BT
+let responseTime = [];    // first CPU - AT
+let ganttNames = [];      // Gantt block names (P1, Idle, ...)
+let ganttStarts = [];
+let ganttEnds = [];
+let cpuSteps = [];        // step-by-step text
 
-// ===== Disk results (filled in by runSCAN or runCLOOK) =====
-let pathCylinders = [];   // every stop of the head, in order
-let pathNotes = [];       // a note for each stop ("", "End of disk", "Jump (counted)")
-let headMoves = [];       // how far the head moved to reach each stop
-let totalMovement = 0;    // total head movement
-let diskSteps = [];       // the step-by-step explanation
+// disk results
+let pathCylinders = [];   // head stops in order
+let pathNotes = [];       // "", "End of disk" or "Jump (counted)"
+let headMoves = [];       // distance of each move
+let totalMovement = 0;
+let diskSteps = [];       // step-by-step text
 
 
-// Rounds a number to 2 decimal places. Example: 2.3333 becomes 2.33
+// 2 decimal places
 function round2(number) {
   return Math.round(number * 100) / 100;
 }
 
-// Empties the CPU result lists before a new calculation.
-// startTime starts at -1 for every process, which means "has not run yet".
+// clear old results. startTime -1 = has not run yet
 function resetCpuData(n) {
   startTime = [];
   completionTime = [];
@@ -49,10 +45,9 @@ function resetCpuData(n) {
   }
 }
 
-// Gives back the process positions sorted by arrival time (bubble sort).
-// If two processes arrive at the same time, the lower process number goes first.
-// The algorithms go through this order and only pick a process with a
-// STRICTLY smaller time, so on a tie the earlier one wins.
+// Process indexes sorted by arrival (bubble sort), same arrival keeps the lower
+// number first. The algorithms only switch on a strictly smaller time, so ties
+// go to whoever is first in this order.
 function sortByArrival(at) {
   let order = [];
   for (let i = 0; i < at.length; i++) {
@@ -74,7 +69,7 @@ function sortByArrival(at) {
   return order;
 }
 
-// Gives back the name in the last Gantt block ("" if there are no blocks yet).
+// name of the last Gantt block, "" if none
 function lastGanttName() {
   if (ganttNames.length === 0) {
     return "";
@@ -82,23 +77,22 @@ function lastGanttName() {
   return ganttNames[ganttNames.length - 1];
 }
 
-// Adds a block to the Gantt chart.
 function addGanttBlock(name, start, end) {
   ganttNames.push(name);
   ganttStarts.push(start);
   ganttEnds.push(end);
 }
 
-// Works out TAT, WT and RT for every process.
+// TAT, WT and RT for every process
 function computeTimes(at, bt) {
   turnaroundTime = [];
   waitingTime = [];
   responseTime = [];
 
   for (let i = 0; i < at.length; i++) {
-    let tat = completionTime[i] - at[i];   // Turnaround = Completion - Arrival
-    let wt = tat - bt[i];                  // Waiting    = Turnaround - Burst
-    let rt = startTime[i] - at[i];         // Response   = First CPU time - Arrival
+    let tat = completionTime[i] - at[i];
+    let wt = tat - bt[i];
+    let rt = startTime[i] - at[i];
 
     turnaroundTime.push(tat);
     waitingTime.push(wt);
@@ -106,9 +100,9 @@ function computeTimes(at, bt) {
   }
 }
 
-// Sorts numbers from smallest to biggest (bubble sort). Used by SCAN and C-LOOK.
+// bubble sort for the disk requests
 function sortNumbers(numbers) {
-  // Copy the list first so the original order stays the same.
+  // copy so the original list isn't changed
   let sorted = [];
   for (let i = 0; i < numbers.length; i++) {
     sorted.push(numbers[i]);
@@ -127,7 +121,7 @@ function sortNumbers(numbers) {
   return sorted;
 }
 
-// Empties the disk result lists and puts the head at its starting cylinder.
+// clear old results, path starts at the head
 function resetDiskData(head) {
   pathCylinders = [];
   pathNotes = [];
@@ -138,13 +132,12 @@ function resetDiskData(head) {
   addStop(head, "");
 }
 
-// Adds one stop to the head's path.
 function addStop(cylinder, note) {
   pathCylinders.push(cylinder);
   pathNotes.push(note);
 }
 
-// Works out how far the head moves to reach each stop, and the total.
+// distance between stops, plus the total
 function computeMovement() {
   headMoves = [];
   totalMovement = 0;

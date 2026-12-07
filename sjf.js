@@ -1,14 +1,12 @@
 /*
-  SJF - Shortest Job First (Non-Preemptive)
+  SJF (non-preemptive)
   Owner: Shinya Koike
 
-  1. Look at the processes that have arrived.
-  2. Run the one with the shortest burst time until it finishes.
-  3. If no process has arrived yet, the CPU is idle.
+  When the CPU is free, pick the arrived process with the smallest burst
+  and let it finish. Idle if nothing has arrived.
 */
 
-// Runs SJF. at = arrival times, bt = burst times.
-// The answers go into the result lists in shared.js.
+// at = arrival times, bt = burst times. Results go to the lists in shared.js.
 function runSJF(at, bt) {
   let n = at.length;
   resetCpuData(n);
@@ -23,7 +21,7 @@ function runSJF(at, bt) {
   let finished = 0;
 
   while (finished < n) {
-    // Find the arrived process with the shortest burst time.
+    // Find the arrived process with the shortest burst.
     let best = -1;
     for (let k = 0; k < n; k++) {
       let i = order[k];
@@ -35,7 +33,7 @@ function runSJF(at, bt) {
     }
 
     if (best === -1) {
-      // Nothing has arrived yet, so the CPU is idle until the next arrival.
+      // nothing here yet, wait for the next arrival
       let next = 0;
       for (let k = 0; k < n; k++) {
         let i = order[k];
@@ -49,7 +47,7 @@ function runSJF(at, bt) {
       addGanttBlock("Idle", time, next);
       time = next;
     } else {
-      // Run the chosen process until it is done.
+      // run it to the end
       let name = "P" + (best + 1);
       cpuSteps.push("Time " + time + ": " + name + " has the shortest burst time (" + bt[best] +
         "), so it runs until " + (time + bt[best]) + ".");
