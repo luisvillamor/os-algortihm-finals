@@ -17,7 +17,7 @@ DRAFT STATUS (delete this block before final submission)
 
 | Member | Assigned algorithm | Coordination role |
 |---|---|---|
-| Carlito Luis Villamor | SCAN (Elevator) | Leader |
+| Carlito Luis Villamor | SCAN | Leader |
 | Shinya Koike | SJF (Shortest Job First, non-preemptive) | Testing Lead |
 | Adrian Joseph Salim | SRTF (Shortest Remaining Time First, preemptive) | Documentation Lead |
 | Josh Albert Mar | C-LOOK (Circular LOOK) | Video Lead |
@@ -270,13 +270,13 @@ Gantt chart:
 
 SRTF gives better averages here, and the gap is largest in response time. The cost is more context switching and harsher treatment of the longest process (P1). SJF is simpler and has no preemption overhead, so it is the better choice when context switches are expensive or when burst times are all similar. SRTF is better when short, interactive jobs arrive while long jobs are running. [TODO: confirm against the simulator output and add results from the test runs.]
 
-### D. SCAN (Elevator)
+### D. SCAN
 
 *Owner: Carlito Luis Villamor*
 
 #### (a) Description and how it works
 
-SCAN moves the head in one direction and serves every request on the way, like an elevator. It travels all the way to the last cylinder of the disk (0 or N - 1), reverses, and serves the remaining requests on the way back [1], [5]. In the simulator, if there are no requests on the other side, the head does not turn around.
+SCAN moves the head in one direction and serves every request on the way. It travels all the way to the last cylinder of the disk (0 or N - 1), reverses, and serves the remaining requests on the way back [1], [5]. In the simulator, if there are no requests on the other side, the head does not turn around.
 
 #### (b) Pseudocode
 

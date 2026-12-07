@@ -1,5 +1,5 @@
 /*
-  SCAN (Elevator) Disk Scheduling
+  SCAN Disk Scheduling
   Owner: Carlito Luis Villamor
 
   1. The head moves in one direction and serves every request on the way.

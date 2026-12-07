@@ -36,7 +36,7 @@ function openAlgorithm(name) {
     resetCpu();
     showPage("cpuPage");
   } else if (name === "SCAN") {
-    document.getElementById("diskTitle").textContent = "SCAN (Elevator)";
+    document.getElementById("diskTitle").textContent = "SCAN";
     resetDisk();
     showPage("diskPage");
   } else if (name === "CLOOK") {
