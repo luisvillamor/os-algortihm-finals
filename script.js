@@ -135,10 +135,11 @@ function resetCpu() {
   clearCpuResults();
 }
 
-// Fills in a sample problem. Replace it with the facilitator's practice problem.
+// Fills in a 10-process sample problem (the same one for SJF and SRTF,
+// so the two can be compared on the same data).
 function loadCpuSample() {
-  atInputs = ["0", "2", "4", "5"];
-  btInputs = ["7", "4", "1", "4"];
+  atInputs = ["0", "1", "2", "3", "4", "5", "6", "8", "9", "10"];
+  btInputs = ["6", "3", "8", "2", "4", "1", "5", "2", "7", "3"];
   drawCpuTable();
   clearCpuResults();
 }
@@ -352,19 +353,14 @@ function resetDisk() {
   clearDiskResults();
 }
 
-// Fills in a sample problem. Replace it with the facilitator's practice problem.
+// Fills in a 20-request sample problem (the same one for SCAN and C-LOOK,
+// so the two can be compared on the same data).
 function loadDiskSample() {
-  if (currentAlgorithm === "SCAN") {
-    requestInputs = ["95", "180", "34", "119", "11", "123", "62", "64", "176", "41",
-                     "150", "7", "88", "135", "22", "160", "58", "104", "190", "73"];
-    document.getElementById("diskSize").value = "200";
-    document.getElementById("headStart").value = "50";
-    document.getElementById("direction").value = "up";
-  } else {
-    requestInputs = ["98", "183", "37", "122", "14", "124", "65", "67"];
-    document.getElementById("diskSize").value = "200";
-    document.getElementById("headStart").value = "53";
-  }
+  requestInputs = ["95", "180", "34", "119", "11", "123", "62", "64", "176", "41",
+                   "150", "7", "88", "135", "22", "160", "58", "104", "190", "73"];
+  document.getElementById("diskSize").value = "200";
+  document.getElementById("headStart").value = "50";
+  document.getElementById("direction").value = "up";
   drawDiskTable();
   clearDiskResults();
 }
