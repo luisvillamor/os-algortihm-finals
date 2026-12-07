@@ -355,7 +355,8 @@ function resetDisk() {
 // Fills in a sample problem. Replace it with the facilitator's practice problem.
 function loadDiskSample() {
   if (currentAlgorithm === "SCAN") {
-    requestInputs = ["82", "170", "43", "140", "24", "16", "190"];
+    requestInputs = ["95", "180", "34", "119", "11", "123", "62", "64", "176", "41",
+                     "150", "7", "88", "135", "22", "160", "58", "104", "190", "73"];
     document.getElementById("diskSize").value = "200";
     document.getElementById("headStart").value = "50";
     document.getElementById("direction").value = "up";
