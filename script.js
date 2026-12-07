@@ -354,9 +354,16 @@ function resetDisk() {
 
 // Fills in a sample problem. Replace it with the facilitator's practice problem.
 function loadDiskSample() {
-  requestInputs = ["98", "183", "37", "122", "14", "124", "65", "67"];
-  document.getElementById("diskSize").value = "200";
-  document.getElementById("headStart").value = "53";
+  if (currentAlgorithm === "SCAN") {
+    requestInputs = ["82", "170", "43", "140", "24", "16", "190"];
+    document.getElementById("diskSize").value = "200";
+    document.getElementById("headStart").value = "50";
+    document.getElementById("direction").value = "up";
+  } else {
+    requestInputs = ["98", "183", "37", "122", "14", "124", "65", "67"];
+    document.getElementById("diskSize").value = "200";
+    document.getElementById("headStart").value = "53";
+  }
   drawDiskTable();
   clearDiskResults();
 }
