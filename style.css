@@ -190,13 +190,6 @@ ol {
   font-size: 12px;
 }
 
-/* Ready queue under the Gantt chart (SRTF): smaller and gray. */
-.queue .time {
-  color: #666;
-  font-size: 11px;
-  margin-top: 4px;
-}
-
 /* ===== Head path graph ===== */
 canvas {
   display: block;

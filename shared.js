@@ -15,7 +15,6 @@ let responseTime = [];    // RT  = first CPU time - AT
 let ganttNames = [];      // name in each Gantt block ("P1", "Idle", ...)
 let ganttStarts = [];     // start time of each Gantt block
 let ganttEnds = [];       // end time of each Gantt block
-let ganttQueues = [];     // ready queue (list of names) at the start of each Gantt block
 let cpuSteps = [];        // the step-by-step explanation
 
 // ===== Disk results (filled in by runSCAN or runCLOOK) =====
@@ -42,7 +41,6 @@ function resetCpuData(n) {
   ganttNames = [];
   ganttStarts = [];
   ganttEnds = [];
-  ganttQueues = [];
   cpuSteps = [];
 
   for (let i = 0; i < n; i++) {
@@ -85,15 +83,10 @@ function lastGanttName() {
 }
 
 // Adds a block to the Gantt chart.
-// queue (optional) = the names of the processes waiting at the start of the block.
-function addGanttBlock(name, start, end, queue) {
-  if (queue === undefined) {
-    queue = [];
-  }
+function addGanttBlock(name, start, end) {
   ganttNames.push(name);
   ganttStarts.push(start);
   ganttEnds.push(end);
-  ganttQueues.push(queue);
 }
 
 // Works out TAT, WT and RT for every process.

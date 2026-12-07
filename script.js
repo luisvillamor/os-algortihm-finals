@@ -267,13 +267,10 @@ function averageLine(label, values) {
 
 // Draws the Gantt chart. Each block is as wide as its time (30px per time unit).
 // The start time is written under each block, and the end time at the end.
-// If a block has a ready queue (SRTF), its names are listed under the start time.
 function buildGantt() {
   let unitWidth = 30;
   let blocks = "";
   let labels = "";
-  let queues = "";
-  let hasQueue = false;
 
   for (let i = 0; i < ganttNames.length; i++) {
     let width = (ganttEnds[i] - ganttStarts[i]) * unitWidth;
@@ -285,20 +282,12 @@ function buildGantt() {
 
     blocks = blocks + "<div class='" + cssClass + "' style='width: " + width + "px'>" + ganttNames[i] + "</div>";
     labels = labels + "<div class='time' style='width: " + width + "px'>" + ganttStarts[i] + "</div>";
-
-    if (ganttQueues[i].length > 0) {
-      hasQueue = true;
-    }
-    queues = queues + "<div class='time' style='width: " + width + "px'>" + ganttQueues[i].join("<br>") + "</div>";
   }
   labels = labels + "<div class='time'>" + ganttEnds[ganttEnds.length - 1] + "</div>";
 
   let html = "<div class='gantt-box'>";
   html = html + "<div class='gantt'>" + blocks + "</div>";
   html = html + "<div class='gantt-times'>" + labels + "</div>";
-  if (hasQueue) {
-    html = html + "<div class='gantt-times queue'>" + queues + "</div>";
-  }
   html = html + "</div>";
   return html;
 }
