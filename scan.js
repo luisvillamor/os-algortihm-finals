@@ -1,6 +1,6 @@
 /*
   SCAN (Elevator) Disk Scheduling
-  Owner: (write the owner's name here)
+  Owner: Carlito Luis Villamor
 
   1. The head moves in one direction and serves every request on the way.
   2. It goes all the way to the end of the disk (0 or N-1).

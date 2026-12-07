@@ -1,6 +1,6 @@
 /*
   SJF - Shortest Job First (Non-Preemptive)
-  Owner: (write the owner's name here)
+  Owner: Shinya Koike
 
   1. Look at the processes that have arrived.
   2. Run the one with the shortest burst time until it finishes.

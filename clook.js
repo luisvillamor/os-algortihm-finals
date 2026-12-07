@@ -1,6 +1,6 @@
 /*
   C-LOOK (Circular LOOK) Disk Scheduling
-  Owner: (write the owner's name here)
+  Owner: Josh Albert Mar
 
   1. The head moves in one direction and serves every request on the way.
   2. It stops at the last request (it does NOT go to the end of the disk).

@@ -1,6 +1,6 @@
 /*
   SRTF - Shortest Remaining Time First (Preemptive)
-  Owner: (write the owner's name here)
+  Owner: Adrian Joseph Salim
 
   1. Go through time 1 unit at a time.
   2. Each unit, run the arrived process with the shortest remaining time.
